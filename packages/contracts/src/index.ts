@@ -89,6 +89,7 @@ export const episodeStatusSchema = z.enum([
   "realise",
   "postproduction",
   "cloture",
+  "historique_a_verifier",
 ]);
 export const episodeCreateSchema = z
   .object({

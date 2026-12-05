@@ -16,6 +16,8 @@ import {
   registerLot5PublicRoutes,
 } from "./lot5-feedback.js";
 import { registerLot5OperationRoutes } from "./lot5-operations.js";
+import { registerHistoryRoutes } from "./history.js";
+import { registerDashboardRoutes } from "./dashboard.js";
 
 type Dependencies = {
   auth: typeof authInstance;
@@ -116,6 +118,8 @@ export function createApp({ auth, database }: Dependencies) {
       );
       if (result.rows[0]?.status === "cloture")
         return c.json({ error: { code: "EPISODE_CLOSED" } }, 409);
+      if (result.rows[0]?.status === "historique_a_verifier")
+        return c.json({ error: { code: "HISTORICAL_RECORD_READ_ONLY" } }, 409);
     }
     await next();
   });
@@ -171,10 +175,12 @@ export function createApp({ auth, database }: Dependencies) {
   );
 
   registerLot2Routes(app, database);
-  registerLot3Routes(app, database);
+  const ensureWorkflow = registerLot3Routes(app, database);
   registerLot4Routes(app, database);
   registerLot5FeedbackRoutes(app, database);
   registerLot5OperationRoutes(app, database);
+  registerHistoryRoutes(app, database);
+  registerDashboardRoutes(app, database, ensureWorkflow);
 
   return app;
 }

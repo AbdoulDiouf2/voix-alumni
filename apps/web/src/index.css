@@ -1937,3 +1937,182 @@ a {
     padding: 8px 4px;
   }
 }
+
+/* Lot 6A: a compact worklist for the two organizers. */
+.operational-dashboard {
+  display: grid;
+  gap: 18px;
+}
+.worklist-primary,
+.worklist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.worklist-panel {
+  padding: 22px;
+  min-width: 0;
+}
+.worklist-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.worklist-panel h2 {
+  font:
+    normal 24px/1.15 Georgia,
+    serif;
+  margin: 0;
+}
+.worklist-head span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.worklist-empty {
+  color: var(--muted);
+  margin: 14px 0 3px;
+}
+.worklist-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 2px;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--deep);
+}
+.worklist-action:last-child {
+  border-bottom: 0;
+}
+.worklist-action:hover strong,
+.worklist-action:focus-visible strong {
+  text-decoration: underline;
+}
+.worklist-action > span {
+  flex: 1;
+  min-width: 0;
+}
+.worklist-action strong,
+.worklist-action small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.worklist-action strong {
+  font-size: 14px;
+  line-height: 1.35;
+}
+.worklist-action small {
+  color: var(--muted);
+  margin-top: 4px;
+  font-size: 12px;
+}
+.worklist-action em {
+  font-size: 11px;
+  font-style: normal;
+  white-space: nowrap;
+  color: #7a563d;
+  background: var(--pale);
+  border-radius: 20px;
+  padding: 5px 8px;
+}
+.worklist-shortcuts {
+  display: grid;
+  gap: 7px;
+}
+.worklist-shortcuts h2 {
+  margin-bottom: 4px;
+}
+.worklist-shortcuts a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  color: var(--deep);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.worklist-shortcuts a svg:last-child {
+  margin-left: auto;
+}
+.worklist-shortcuts a:hover {
+  background: var(--pale);
+}
+@media (max-width: 800px) {
+  .worklist-primary,
+  .worklist-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .worklist-panel {
+    padding: 18px;
+  }
+  .worklist-action {
+    min-height: 56px;
+  }
+}
+
+.history-import {
+  display: grid;
+  gap: 18px;
+}
+.history-import .worklist-panel {
+  display: grid;
+  gap: 14px;
+}
+.history-import label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 13px;
+}
+.history-import select,
+.history-import input[type="file"] {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--deep);
+}
+.history-mapping {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.history-rows {
+  display: grid;
+  gap: 12px;
+  max-height: 600px;
+  overflow: auto;
+}
+.history-row {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 14px;
+  background: var(--white);
+}
+.history-row h3 {
+  font:
+    normal 19px Georgia,
+    serif;
+  margin: 0 0 6px;
+}
+.history-row p {
+  margin: 6px 0;
+  font-size: 12px;
+}
+@media (max-width: 800px) {
+  .history-mapping {
+    grid-template-columns: 1fr;
+  }
+  .history-rows {
+    max-height: none;
+  }
+  .history-import .worklist-panel {
+    padding: 17px;
+  }
+}

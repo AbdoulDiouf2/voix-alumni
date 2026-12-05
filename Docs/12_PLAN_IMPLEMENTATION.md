@@ -117,3 +117,7 @@ Références : [tests](14_PLAN_DE_TESTS_ET_RECETTE.md) · [go-live](19_RECETTE_F
 ## État observé du Lot 4 au 21 octobre 2026
 
 La tranche verticale studio créatif/communications est implémentée et testée localement sur `feat/lot-4-creative-communications` : deux affiches PNG, six messages, médias privés, versions, validation, publication manuelle constatée et liaison auditée au parcours. La recette complète Lots 1–4 passe sur desktop/mobile (17 réussites, 1 scénario mobile ignoré sur le projet desktop). La recette R2 réelle attend les buckets et identifiants privés approuvés ; les logos autonomes officiels et preuves d'usage des médias fournis restent à confirmer avant contenu réel. Aucune étape du Lot 5 n'est commencée ni autorisée.
+
+## Découpage approuvé du Lot 6
+
+Le **Lot 6A** traite la reprise historique prudente et les tableaux de bord opérationnels. La migration `0017`, les API et écrans locaux sont testés sur CSV synthétiques ; l'import réel reste à la porte d'autorisation. Le **Lot 6B** et toute préparation de production ne commencent pas automatiquement après cette recette.

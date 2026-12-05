@@ -77,3 +77,11 @@ Créer une étape distincte pour affecter affiches anciennes, liens YouTube, Goo
 Chaque import possède un `import_batch_id` et un rapport. Sur erreur : permettre annuler les objets **créés par ce lot** tant qu'aucune action métier ultérieure ne les référence ; sinon proposer correction contrôlée, jamais effacement indiscriminé. En production, sauvegarde et simulation de restauration avant import.
 
 Références : [données](08_MODELE_DE_DONNEES.md) · [tests](14_PLAN_DE_TESTS_ET_RECETTE.md).
+
+## Procédure locale Lot 6A — import d'un export autorisé
+
+1. La Responsable obtient un CSV et confirme sa provenance et son droit d'usage. Ne pas placer l'original privé dans Git.
+2. Dans **Reprise historique**, choisir le fichier et vérifier le mapping. Prévisualiser : aucune ligne n'est écrite. Corriger toutes les dates ambiguës, numéros en conflit et colonnes incohérentes ; choisir explicitement chaque rapprochement de personne.
+3. Conserver le rapport de rapprochement pour validation humaine. En développement réel, le bouton de commit reste désactivé par défaut. L'autorisation du propriétaire est requise **après** présentation de ce rapport avant toute activation de `HISTORICAL_IMPORT_REAL_APPROVED=true`.
+4. Après autorisation, confirmer l'import. Rejouer le même fichier avec le même nom donne `already_imported`. Vérifier les compteurs du lot et les fiches créées. Les déclarations « réalisé/planifié » et les heures historiques ne valident aucun événement métier ; une heure sans fuseau ne produit pas d'instant UTC.
+5. Réconcilier les numéros 1–11 avec les sources avant toute annonce publique. Les fixtures de test sont fictives et ne remplacent pas cet examen.

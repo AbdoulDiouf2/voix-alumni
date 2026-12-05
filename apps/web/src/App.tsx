@@ -6,7 +6,6 @@ import {
 } from "@voix-alumni/contracts";
 import {
   BrowserRouter,
-  Link,
   Navigate,
   NavLink,
   Route,
@@ -14,7 +13,6 @@ import {
   useLocation,
 } from "react-router-dom";
 import {
-  Archive,
   ArrowRight,
   AudioLines,
   BookOpenText,
@@ -24,7 +22,6 @@ import {
   FolderOpen,
   LayoutDashboard,
   LogOut,
-  Mail,
   Menu,
   MessageCircle,
   Mic2,
@@ -35,6 +32,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { OperationalDashboard } from "./OperationalDashboard";
 import {
   AlumniList,
   AlumniForm,
@@ -42,9 +40,6 @@ import {
   EpisodeList,
   EpisodeNew,
   EpisodePage,
-  ProductionInbox,
-  WorkflowInbox,
-  type Episode,
 } from "./Lot2";
 const CreativeWorkspace = lazy(async () => ({
   default: (await import("./Creative")).CreativeWorkspace,
@@ -60,6 +55,9 @@ const FeedbackComparison = lazy(async () => ({
 }));
 const PublicFeedback = lazy(async () => ({
   default: (await import("./Lot5")).PublicFeedback,
+}));
+const HistoryImport = lazy(async () => ({
+  default: (await import("./HistoryImport")).HistoryImport,
 }));
 
 type Role = OrganizerRole;
@@ -248,26 +246,6 @@ function Login({
   );
 }
 
-function EmptyState({
-  title,
-  text,
-  icon: Icon = Archive,
-}: {
-  title: string;
-  text: string;
-  icon?: LucideIcon;
-}) {
-  return (
-    <div className="empty-state">
-      <div className="empty-icon">
-        <Icon size={26} strokeWidth={1.4} />
-      </div>
-      <strong>{title}</strong>
-      <p>{text}</p>
-    </div>
-  );
-}
-
 function RoleBadge({ role }: { role: Role }) {
   return (
     <span className="role-badge">
@@ -292,215 +270,6 @@ function PageHeader({
       <h1>{title}</h1>
       <p>{subtitle}</p>
     </header>
-  );
-}
-
-function Dashboard({ organizer }: { organizer: Organizer }) {
-  const isResponsible = organizer.role === "RESPONSABLE";
-  const firstName = organizer.name.trim().split(/\s+/)[0];
-  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
-  const [episodes, setEpisodes] = useState<Episode[]>([]);
-  useEffect(() => {
-    let active = true;
-    fetch(`/api/v1/episodes${isResponsible ? "" : "?inbox=true"}`, {
-      credentials: "include",
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error();
-        const data = (await response.json()) as { items: Episode[] };
-        if (active) {
-          setEpisodes(data.items);
-          setState("ready");
-        }
-      })
-      .catch(() => {
-        if (active) setState("error");
-      });
-    return () => {
-      active = false;
-    };
-  }, [isResponsible]);
-  return (
-    <>
-      <PageHeader
-        eyebrow="Vue d’ensemble"
-        title={firstName ? `Bonjour, ${firstName}` : "Bonjour à vous"}
-        subtitle={
-          isResponsible
-            ? "Votre espace de suivi des intervenants et des sessions à venir."
-            : "Votre espace de préparation des épisodes et des contenus."
-        }
-      />
-      {organizer.role === "PRODUCTION" && <ProductionInbox />}
-      <WorkflowInbox />
-      <div className="dashboard-grid">
-        <section className="hero-card card">
-          <div className="hero-copy">
-            <span className="badge">Lot 2 · Dossiers réels</span>
-            <h2>
-              {isResponsible
-                ? "Chaque rencontre commence ici."
-                : "Un studio pour chaque histoire."}
-            </h2>
-            <p>
-              {isResponsible
-                ? "Retrouvez les intervenants du vivier et les épisodes réellement enregistrés."
-                : "Les dossiers transmis par la Responsable apparaissent dans votre espace."}
-            </p>
-          </div>
-          <div className="hero-art" aria-hidden="true">
-            <span>VA</span>
-            <div className="hero-ring" />
-          </div>
-        </section>
-        <section className="quick-card card">
-          <span className="eyebrow">Votre rôle</span>
-          <RoleBadge role={organizer.role} />
-          <p>
-            {isResponsible
-              ? "Vous gardez le contact avec les alumni et confirmez les sessions."
-              : "Vous préparez les ressources, communications et suites de chaque session."}
-          </p>
-        </section>
-      </div>
-      <div className="dashboard-columns">
-        <section className="card content-card">
-          <div className="card-heading">
-            <h2>
-              {isResponsible ? "Épisodes à suivre" : "Production à préparer"}
-            </h2>
-            <span className="badge gray">
-              {episodes.length} dossier{episodes.length > 1 ? "s" : ""}
-            </span>
-          </div>
-          {state === "loading" ? (
-            <div role="status" className="skeleton-list">
-              <div className="skeleton" />
-              <div className="skeleton" />
-            </div>
-          ) : state === "error" ? (
-            <EmptyState
-              title="Chargement impossible"
-              text="Le tableau de bord n’a pas pu être chargé. Rechargez la page."
-            />
-          ) : episodes.length ? (
-            <div className="lot2-dashboard-links">
-              {episodes.slice(0, 4).map((episode) => (
-                <Link
-                  key={episode.id}
-                  to={`/episodes/${episode.id}`}
-                  className="lot2-related"
-                >
-                  <span>
-                    {episode.alumni_name ?? "Intervenant"}
-                    <small>
-                      {episode.public_number
-                        ? `Épisode n° ${episode.public_number}`
-                        : "Dossier d’épisode"}{" "}
-                      · {episode.status.replaceAll("_", " ")}
-                    </small>
-                  </span>
-                  <ArrowRight size={16} />
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              title="Aucun épisode pour le moment"
-              text={
-                isResponsible
-                  ? "Créez un épisode depuis une fiche du vivier."
-                  : "Aucun dossier transmis par la Responsable."
-              }
-              icon={CalendarDays}
-            />
-          )}
-        </section>
-        <section className="card content-card">
-          <div className="card-heading">
-            <h2>{isResponsible ? "Demandes internes" : "À garder en tête"}</h2>
-          </div>
-          <EmptyState
-            title={isResponsible ? "Aucune demande" : "Aucune tâche connectée"}
-            text={
-              isResponsible
-                ? "Les demandes de Production apparaîtront ici lorsque le parcours sera disponible."
-                : "Le suivi des tâches sera intégré au Lot 3."
-            }
-            icon={isResponsible ? Mail : BookOpenText}
-          />
-        </section>
-      </div>
-    </>
-  );
-}
-
-const placeholders: Record<
-  string,
-  {
-    eyebrow: string;
-    title: string;
-    subtitle: string;
-    empty: string;
-    lot: number;
-    icon: LucideIcon;
-  }
-> = {
-  "/studio": {
-    eyebrow: "Création",
-    title: "Studio créatif",
-    subtitle: "Préparation des affiches d’annonce et de remerciement.",
-    empty: "Le studio de création et l’export PNG seront disponibles au Lot 4.",
-    lot: 4,
-    icon: Clapperboard,
-  },
-  "/communications": {
-    eyebrow: "Diffusion",
-    title: "Communications",
-    subtitle: "Messages, validations et publications constatées.",
-    empty:
-      "Les communications seront disponibles au Lot 4. Aucun message n’a été publié par cette application.",
-    lot: 4,
-    icon: MessageCircle,
-  },
-  "/feedback": {
-    eyebrow: "Écoute",
-    title: "Feedback",
-    subtitle: "Retours des participants et enseignements des sessions.",
-    empty: "Le formulaire natif et les réponses seront disponibles au Lot 5.",
-    lot: 5,
-    icon: BookOpenText,
-  },
-  "/mediatheque": {
-    eyebrow: "Ressources",
-    title: "Médiathèque",
-    subtitle: "Photos, affiches et archives autorisées.",
-    empty:
-      "Aucun média enregistré. Le stockage privé sera raccordé dans un lot ultérieur.",
-    lot: 4,
-    icon: FolderOpen,
-  },
-};
-
-function PlaceholderPage({ path }: { path: string }) {
-  const page = placeholders[path];
-  if (!page) return <Navigate to="/" replace />;
-  return (
-    <>
-      <PageHeader
-        eyebrow={page.eyebrow}
-        title={page.title}
-        subtitle={page.subtitle}
-      />
-      <section className="card content-card placeholder-card">
-        <span className="badge">Prévu au Lot {page.lot}</span>
-        <EmptyState
-          title="Espace en préparation"
-          text={page.empty}
-          icon={page.icon}
-        />
-      </section>
-    </>
   );
 }
 
@@ -647,7 +416,10 @@ function AppShell({
             }
           >
             <Routes>
-              <Route path="/" element={<Dashboard organizer={organizer} />} />
+              <Route
+                path="/"
+                element={<OperationalDashboard organizer={organizer} />}
+              />
               <Route path="/intervenants" element={<AlumniList />} />
               <Route
                 path="/intervenants/nouveau"
@@ -683,6 +455,10 @@ function AppShell({
               />
               <Route path="/feedback" element={<FeedbackComparison />} />
               <Route
+                path="/historique/importer"
+                element={<HistoryImport organizer={organizer} />}
+              />
+              <Route
                 path="/parametres"
                 element={
                   <Settings organizer={organizer} googleOAuth={googleOAuth} />
@@ -706,23 +482,6 @@ function AppShell({
                   <CreativeWorkspace organizer={organizer} mode="media" />
                 }
               />
-              {Object.keys(placeholders)
-                .filter(
-                  (path) =>
-                    ![
-                      "/studio",
-                      "/communications",
-                      "/mediatheque",
-                      "/feedback",
-                    ].includes(path),
-                )
-                .map((path) => (
-                  <Route
-                    key={path}
-                    path={path}
-                    element={<PlaceholderPage path={path} />}
-                  />
-                ))}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>

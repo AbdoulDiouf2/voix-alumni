@@ -738,6 +738,8 @@ export function registerLot3Routes(app: Hono<BusinessEnv>, database: Database) {
     if (episode === null)
       return c.json({ error: error("NOT_FOUND", 404) }, 404);
     if (!episode) return c.json({ error: error("FORBIDDEN", 403) }, 403);
+    if (episode.status === "historique_a_verifier")
+      return c.json({ error: { code: "HISTORICAL_RECORD_READ_ONLY" } }, 409);
     await ensure(episode);
     const [tasks, requests, history, validations] = await Promise.all([
       db
@@ -1384,4 +1386,9 @@ export function registerLot3Routes(app: Hono<BusinessEnv>, database: Database) {
     if (!existing) return c.json({ error: error("NOT_FOUND", 404) }, 404);
     return c.json({ id: existing.id, read_at: date(existing.readAt) });
   });
+  return async (episodeId: string, role: string) => {
+    const episode = await accessible(episodeId, role);
+    if (episode && episode.status !== "historique_a_verifier")
+      await ensure(episode);
+  };
 }

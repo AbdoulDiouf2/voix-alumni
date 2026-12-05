@@ -258,3 +258,14 @@ Toutes les routes `/api/v1` ci-dessous exigent une session Better Auth active. P
 | `POST /episodes/:id/closure/prepare`, `/approve` | Production prépare avec exceptions motivées ; Responsable approuve seulement si checklist réelle satisfaite ou dérogations autorisées. L'archive conserve contenus, versions et historique. |
 
 Les seules routes publiques sont `GET /api/public/feedback/:token` et `POST /api/public/feedback/:token/responses`. Le jeton est opaque, dérivé d'un secret serveur et conservé seulement sous forme SHA-256 dans `feedback_forms`. La page ne renvoie que questions et notice. La réponse exige la version de notice et une clé d'idempotence, contrôle tous les types, limite les soumissions à 100 par formulaire et par heure et accepte un champ piège contre les robots simples. Un jeton fermé, expiré ou révoqué répond `410` ; ni les réponses privées ni les notes de préparation ne sont exposées. Cette limitation de débit ne garantit pas l'unicité de participants anonymes.
+
+## Routes locales du Lot 6A
+
+| Route | Contrat |
+| --- | --- |
+| `POST /history-imports/preview` | Responsable seulement ; `{source_name,csv,mapping}`. Aucun écrit. Renvoie en-têtes, lignes mappées, erreurs/alertes/candidats, résumé, `preview_hash`, `already_imported`, `commit_allowed`. CSV jusqu'à 1 Mo, 500 lignes, 40 colonnes. Dates strictes `JJ/MM/AAAA` ou `AAAA-MM-JJ`. |
+| `GET /history-imports` | Responsable seulement ; 50 lots récents avec source, empreinte, compteurs, auteur et date. |
+| `POST /history-imports/commit` | Responsable seulement ; même entrée + `preview_hash`, `confirmed:true`, `matches` par numéro de ligne. Refus hors test/E2E sans autorisation réelle explicite, sur erreurs ou rapprochement non choisi. Transaction, verrou, unicité et réponse `already_imported` au rejeu. |
+| `GET /dashboard/worklist` | Session organisateur requise ; renvoie prochaines sessions, dossiers, tâches, demandes, contenus et décisions filtrés par rôle. Production ne voit que les épisodes transmis. Les épisodes `historique_a_verifier` n'entrent pas dans la liste opérationnelle. |
+
+Les préfixes sont `/api/v1`. Les épisodes repris sont consultables en lecture mais les mutations ordinaires et le parcours sont refusés tant qu'ils ne sont pas vérifiés. La variable `HISTORICAL_IMPORT_REAL_APPROVED` reste absente ou fausse par défaut ; elle ne doit être activée qu'après approbation du rapport réel par le propriétaire.

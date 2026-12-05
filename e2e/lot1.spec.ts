@@ -31,13 +31,12 @@ async function login(
       name: displayName ? `Bonjour, ${displayName}` : "Bonjour à vous",
     }),
   ).toBeVisible();
-  await expect(page.locator(".quick-card .role-badge")).toHaveText(
+  await expect(page.locator(".role-badge").first()).toHaveText(
     role === "RESPONSABLE" ? "Responsable" : "Production",
   );
   await expect(
     page.getByRole("heading", {
-      name:
-        role === "RESPONSABLE" ? "Épisodes à suivre" : "Production à préparer",
+      name: role === "RESPONSABLE" ? "Épisodes à suivre" : "Dossiers transmis",
     }),
   ).toBeVisible();
 }
@@ -157,7 +156,5 @@ test("dashboard uses a neutral greeting when the account name is empty", async (
   await expect(
     page.getByRole("heading", { name: "Bonjour à vous" }),
   ).toBeVisible();
-  await expect(page.locator(".quick-card .role-badge")).toHaveText(
-    "Responsable",
-  );
+  await expect(page.locator(".role-badge").first()).toHaveText("Responsable");
 });

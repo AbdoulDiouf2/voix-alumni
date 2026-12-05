@@ -1705,6 +1705,228 @@ describe("Lot 5 feedback and session operations", () => {
   });
 });
 
+describe("Lot 6A historical intake and operational dashboard", () => {
+  it("previews, protects and imports synthetic history without asserting business proof", async () => {
+    const responsible = await login(fixtures[0].email);
+    const production = await login(fixtures[1].email);
+    const send = (
+      path: string,
+      cookie: string,
+      method = "GET",
+      payload?: unknown,
+    ) =>
+      request(path, {
+        method,
+        headers: { cookie, "content-type": "application/json" },
+        body: payload === undefined ? undefined : JSON.stringify(payload),
+      });
+    const source = `synthetic-${randomUUID()}.csv`;
+    const name = `Personne Fictive ${randomUUID().slice(0, 8)}`;
+    const input = {
+      source_name: source,
+      csv: `Nom;Promotion;Numero;Date;Heure;Fuseau;Statut\n${name};2018;;25/10/2026;18:00;;Réalisé`,
+      mapping: {
+        full_name: "Nom",
+        promotion_year: "Promotion",
+        number: "Numero",
+        date: "Date",
+        time: "Heure",
+        timezone: "Fuseau",
+        reported_status: "Statut",
+      },
+    };
+    expect(
+      (await send("/api/v1/history-imports/preview", production, "POST", input))
+        .status,
+    ).toBe(403);
+    const previewResponse = await send(
+      "/api/v1/history-imports/preview",
+      responsible,
+      "POST",
+      input,
+    );
+    expect(previewResponse.status).toBe(200);
+    const preview = await previewResponse.json();
+    expect(preview.summary).toMatchObject({ total: 1, errors: 0 });
+    expect(preview.rows[0].warnings).toContain(
+      "Heure non zonée : aucun instant UTC ne sera déduit",
+    );
+    const badDate = await (
+      await send("/api/v1/history-imports/preview", responsible, "POST", {
+        ...input,
+        csv: input.csv.replace("25/10/2026", "25/13/2026"),
+      })
+    ).json();
+    expect(badDate.summary.errors).toBe(1);
+    expect(
+      (await send("/api/v1/history-imports/commit", responsible, "POST", input))
+        .status,
+    ).toBe(409);
+    const committed = await send(
+      "/api/v1/history-imports/commit",
+      responsible,
+      "POST",
+      {
+        ...input,
+        preview_hash: preview.preview_hash,
+        confirmed: true,
+      },
+    );
+    expect(committed.status).toBe(200);
+    const result = await committed.json();
+    expect(result).toMatchObject({ status: "imported", imported: 1 });
+    expect(
+      (
+        await (
+          await send("/api/v1/history-imports/commit", responsible, "POST", {
+            ...input,
+            preview_hash: preview.preview_hash,
+            confirmed: true,
+          })
+        ).json()
+      ).status,
+    ).toBe("already_imported");
+    const record = await database.pool.query(
+      "SELECT e.id,e.status,e.start_at_utc,e.confirmed_at,e.legacy_reported_status FROM episodes e JOIN historical_import_rows r ON r.episode_id=e.id WHERE r.batch_id=$1",
+      [result.batch_id],
+    );
+    expect(record.rows[0]).toMatchObject({
+      status: "historique_a_verifier",
+      start_at_utc: null,
+      confirmed_at: null,
+      legacy_reported_status: "reported_realized",
+    });
+    expect(
+      (
+        await send(
+          `/api/v1/episodes/${record.rows[0].id}/workflow`,
+          responsible,
+        )
+      ).status,
+    ).toBe(409);
+    expect(
+      (
+        await send(
+          `/api/v1/episodes/${record.rows[0].id}/confirm`,
+          responsible,
+          "POST",
+          {},
+        )
+      ).status,
+    ).toBe(409);
+    expect((await send("/api/v1/history-imports", production)).status).toBe(
+      403,
+    );
+    expect((await send("/api/v1/history-imports", responsible)).status).toBe(
+      200,
+    );
+    const responsibleDashboard = await (
+      await send("/api/v1/dashboard/worklist", responsible)
+    ).json();
+    const productionDashboard = await (
+      await send("/api/v1/dashboard/worklist", production)
+    ).json();
+    expect(responsibleDashboard.role).toBe("RESPONSABLE");
+    expect(productionDashboard.role).toBe("PRODUCTION");
+    expect(
+      responsibleDashboard.episodes.some(
+        (item: { id: string }) => item.id === record.rows[0].id,
+      ),
+    ).toBe(false);
+    expect(
+      productionDashboard.episodes.some(
+        (item: { id: string }) => item.id === record.rows[0].id,
+      ),
+    ).toBe(false);
+    expect((await send("/api/v1/dashboard/worklist", "invalid")).status).toBe(
+      401,
+    );
+  });
+
+  it("requires explicit reconciliation and reports duplicate numbers without writes", async () => {
+    const responsible = await login(fixtures[0].email);
+    const send = (path: string, payload: unknown) =>
+      request(path, {
+        method: "POST",
+        headers: { cookie: responsible, "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    const name = `Rapprochement Fictif ${randomUUID().slice(0, 8)}`;
+    const existing = await (
+      await send("/api/v1/alumni", { full_name: name, promotion_year: "2019" })
+    ).json();
+    const source = `synthetic-match-${randomUUID()}.csv`;
+    const input = {
+      source_name: source,
+      csv: `Nom;Promotion;Numero\n${name};2019;7`,
+      mapping: {
+        full_name: "Nom",
+        promotion_year: "Promotion",
+        number: "Numero",
+      },
+    };
+    const preview = await (
+      await send("/api/v1/history-imports/preview", input)
+    ).json();
+    expect(preview.summary).toMatchObject({ candidate_rows: 1, errors: 0 });
+    expect(preview.rows[0].candidates[0].id).toBe(existing.id);
+    const withoutMatch = await send("/api/v1/history-imports/commit", {
+      ...input,
+      preview_hash: preview.preview_hash,
+      confirmed: true,
+    });
+    expect(withoutMatch.status).toBe(409);
+    expect((await withoutMatch.json()).error.code).toBe("MATCH_REQUIRED");
+    const committed = await (
+      await send("/api/v1/history-imports/commit", {
+        ...input,
+        preview_hash: preview.preview_hash,
+        confirmed: true,
+        matches: { "2": existing.id },
+      })
+    ).json();
+    expect(committed).toMatchObject({ status: "imported", linked: 1 });
+    const rows = await database.pool.query(
+      "SELECT r.alumni_id,e.public_number FROM historical_import_rows r JOIN episodes e ON e.id=r.episode_id WHERE r.batch_id=$1",
+      [committed.batch_id],
+    );
+    expect(rows.rows[0].alumni_id).toBe(existing.id);
+    expect(rows.rows[0].public_number).toBe(7);
+    const duplicate = await (
+      await send("/api/v1/history-imports/preview", {
+        ...input,
+        source_name: `duplicate-${randomUUID()}.csv`,
+      })
+    ).json();
+    expect(duplicate.summary.errors).toBe(1);
+    expect(duplicate.rows[0].errors).toContain("Numéro déjà utilisé en base");
+    const distinctInput = {
+      source_name: `synthetic-distinct-${randomUUID()}.csv`,
+      csv: `Nom;Promotion\n${name};2019\n${name};2019`,
+      mapping: { full_name: "Nom", promotion_year: "Promotion" },
+    };
+    const distinctPreview = await (
+      await send("/api/v1/history-imports/preview", distinctInput)
+    ).json();
+    expect(distinctPreview.summary.candidate_rows).toBe(2);
+    const distinctCommit = await (
+      await send("/api/v1/history-imports/commit", {
+        ...distinctInput,
+        preview_hash: distinctPreview.preview_hash,
+        confirmed: true,
+        matches: { "2": existing.id, "3": "new" },
+      })
+    ).json();
+    expect(distinctCommit.status).toBe("imported");
+    const distinctRows = await database.pool.query(
+      "SELECT source_row,alumni_id FROM historical_import_rows WHERE batch_id=$1 ORDER BY source_row",
+      [distinctCommit.batch_id],
+    );
+    expect(distinctRows.rows[0].alumni_id).toBe(existing.id);
+    expect(distinctRows.rows[1].alumni_id).not.toBe(existing.id);
+  });
+});
+
 afterAll(async () => {
   if (process.env.APP_ENV !== "test")
     throw new Error("Nettoyage des fixtures interdit hors environnement test");
@@ -1733,6 +1955,14 @@ afterAll(async () => {
     await database.pool.query(`ALTER TABLE ${table} DISABLE TRIGGER USER`);
   try {
     for (const fixture of fixtures) {
+      await database.pool.query(
+        "DELETE FROM historical_import_rows WHERE batch_id IN (SELECT id FROM historical_import_batches WHERE created_by=$1)",
+        [fixture.id],
+      );
+      await database.pool.query(
+        "DELETE FROM historical_import_batches WHERE created_by=$1",
+        [fixture.id],
+      );
       const episodeIds = "SELECT id FROM episodes WHERE created_by=$1";
       await database.pool.query(
         `DELETE FROM feedback_retention_items WHERE form_id IN (SELECT id FROM feedback_forms WHERE episode_id IN (${episodeIds}))`,

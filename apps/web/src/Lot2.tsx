@@ -49,6 +49,10 @@ export type Episode = {
   handed_off_at: string | null;
   schedule_version: number;
   status_reason: string | null;
+  legacy_reported_status?: string | null;
+  legacy_source_date?: string | null;
+  legacy_source_time?: string | null;
+  legacy_source_timezone?: string | null;
   version: number;
 };
 type AlumniDetail = Alumni & { episodes: Episode[] };
@@ -154,6 +158,7 @@ const episodeNames: Record<string, string> = {
   realise: "Réalisé",
   postproduction: "Postproduction",
   cloture: "Clôturé",
+  historique_a_verifier: "Historique à vérifier",
 };
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
@@ -1403,6 +1408,21 @@ function EpisodeWorkflow({
         .catch((e) => setError(e.message));
   };
   useEffect(load, [id, enabled]);
+  useEffect(() => {
+    if (!data) return;
+    const target = window.location.hash.slice(1);
+    const task = data.tasks.find((item) => `task-${item.id}` === target);
+    if (task)
+      setExpandedStages((current) => ({ ...current, [task.stage]: true }));
+    if (target.startsWith("request-")) setRequestsOpen(true);
+    if (task || target.startsWith("request-")) {
+      window.setTimeout(
+        () =>
+          document.getElementById(target)?.scrollIntoView({ block: "center" }),
+        80,
+      );
+    }
+  }, [data]);
   async function run(path: string, method: string, payload: unknown) {
     setBusy(true);
     setError("");
@@ -1424,7 +1444,7 @@ function EpisodeWorkflow({
       </section>
     );
   return (
-    <section className="card lot2-panel lot3-workflow">
+    <section id="parcours" className="card lot2-panel lot3-workflow">
       <h2>Parcours de l’épisode</h2>
       {error && (
         <p role="alert" className="lot2-warning">
@@ -1507,7 +1527,11 @@ function EpisodeWorkflow({
                   {data.tasks
                     .filter((t) => t.stage === index + 1)
                     .map((task) => (
-                      <article key={task.id} className="lot3-task">
+                      <article
+                        id={`task-${task.id}`}
+                        key={task.id}
+                        className="lot3-task"
+                      >
                         <div>
                           <strong>{task.title}</strong>
                           <small>
@@ -1711,7 +1735,11 @@ function EpisodeWorkflow({
               </p>
               {data.requests.length === 0 && <p>Aucune demande.</p>}
               {data.requests.map((request) => (
-                <article className="lot3-request" key={request.id}>
+                <article
+                  id={`request-${request.id}`}
+                  className="lot3-request"
+                  key={request.id}
+                >
                   <strong>{request.subject}</strong>
                   <small>
                     {request.status}
@@ -1952,9 +1980,13 @@ export function EpisodePage({ organizer }: { organizer: Organizer }) {
         text={error || "Cette session n’existe pas."}
       />
     );
-  const canEdit = !["annule", "realise", "postproduction", "cloture"].includes(
-    item.status,
-  );
+  const canEdit = ![
+    "annule",
+    "realise",
+    "postproduction",
+    "cloture",
+    "historique_a_verifier",
+  ].includes(item.status);
   const canConfirm =
     organizer.role === "RESPONSABLE" &&
     ["proposition", "a_confirmer", "reporte"].includes(item.status);
@@ -1980,6 +2012,23 @@ export function EpisodePage({ organizer }: { organizer: Organizer }) {
       />
       <div className="lot2-summary card">
         <Status text={episodeNames[item.status] ?? item.status} />
+        {item.status === "historique_a_verifier" && (
+          <p className="lot2-warning">
+            Import historique déclaré :{" "}
+            {item.legacy_reported_status === "reported_realized"
+              ? "séance indiquée comme réalisée"
+              : item.legacy_reported_status === "reported_planned"
+                ? "séance indiquée comme planifiée"
+                : "statut inconnu"}
+            . Date source : {item.legacy_source_date ?? "non renseignée"}
+            {item.legacy_source_time ? ` à ${item.legacy_source_time}` : ""}
+            {item.legacy_source_timezone
+              ? ` (${item.legacy_source_timezone})`
+              : " (fuseau non confirmé)"}
+            . Aucun contact, accord, droit média ou publication n'est vérifié
+            par cet import.
+          </p>
+        )}
         <span>
           <Clock3 size={17} />
           {formatDate(
@@ -2234,14 +2283,16 @@ export function EpisodePage({ organizer }: { organizer: Organizer }) {
         </section>
       </div>
       <div className="lot2-section">
-        <EpisodeWorkflow
-          id={item.id}
-          role={organizer.role}
-          zone={item.event_timezone}
-          enabled={
-            organizer.role === "RESPONSABLE" || Boolean(item.handed_off_at)
-          }
-        />
+        {item.status !== "historique_a_verifier" && (
+          <EpisodeWorkflow
+            id={item.id}
+            role={organizer.role}
+            zone={item.event_timezone}
+            enabled={
+              organizer.role === "RESPONSABLE" || Boolean(item.handed_off_at)
+            }
+          />
+        )}
       </div>
       <details className="lot3-extra lot3-dossier-history">
         <summary>Historique du dossier · {events.length} actions</summary>

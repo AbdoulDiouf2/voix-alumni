@@ -199,6 +199,10 @@ export const episodes = pgTable(
     handedOffAt: timestamp("handed_off_at", { withTimezone: true }),
     scheduleVersion: integer("schedule_version").notNull().default(1),
     statusReason: text("status_reason"),
+    legacyReportedStatus: text("legacy_reported_status"),
+    legacySourceDate: text("legacy_source_date"),
+    legacySourceTime: text("legacy_source_time"),
+    legacySourceTimezone: text("legacy_source_timezone"),
     leadUserId: text("lead_user_id")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
@@ -222,6 +226,50 @@ export const episodes = pgTable(
   (table) => [
     index("episodes_alumni_idx").on(table.alumniId),
     index("episodes_status_idx").on(table.status),
+  ],
+);
+
+export const historicalImportBatches = pgTable(
+  "historical_import_batches",
+  {
+    id: text("id").primaryKey(),
+    sourceName: text("source_name").notNull(),
+    fileHash: text("file_hash").notNull(),
+    mappingJson: text("mapping_json").notNull(),
+    rowCount: integer("row_count").notNull(),
+    importedCount: integer("imported_count").notNull(),
+    linkedCount: integer("linked_count").notNull(),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => user.id),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("historical_import_file_idx").on(
+      table.sourceName,
+      table.fileHash,
+    ),
+  ],
+);
+
+export const historicalImportRows = pgTable(
+  "historical_import_rows",
+  {
+    id: text("id").primaryKey(),
+    batchId: text("batch_id")
+      .notNull()
+      .references(() => historicalImportBatches.id),
+    sourceRow: integer("source_row").notNull(),
+    sourceHash: text("source_hash").notNull(),
+    mappedJson: text("mapped_json").notNull(),
+    outcome: text("outcome").notNull(),
+    alumniId: text("alumni_id").references(() => alumni.id),
+    episodeId: text("episode_id").references(() => episodes.id),
+  },
+  (table) => [
+    uniqueIndex("historical_import_row_idx").on(table.batchId, table.sourceRow),
   ],
 );
 

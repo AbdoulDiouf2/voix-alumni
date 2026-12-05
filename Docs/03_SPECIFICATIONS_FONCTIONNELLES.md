@@ -121,3 +121,7 @@ Chaque ID `F-xxx` est une exigence vérifiable. **MUST** = nécessaire pour mise
 - Chaque mutation critique doit pouvoir être expliquée par un événement d'audit.
 
 Références : [règles](02_WORKFLOWS_ET_REGLES_METIER.md) · [rôles](04_ROLES_ET_PERMISSIONS.md) · [recette](14_PLAN_DE_TESTS_ET_RECETTE.md).
+
+## État local Lot 6A — reprise et tableau de bord
+
+La Responsable peut prévisualiser un CSV historique, mapper les colonnes, lire les erreurs et candidats de rapprochement puis confirmer un import uniquement dans les environnements de recette isolés. Hors recette, l'import réel exige l'autorisation distincte du propriétaire et une configuration dédiée après examen du rapport. Les épisodes importés restent `historique_a_verifier`, avec les déclarations sources séparées des preuves métier. Le tableau de bord des deux rôles utilise les dossiers, échéances, tâches, demandes, contenus et décisions persistés en PostgreSQL ; chaque ligne renvoie à son contexte. Les notifications internes conservent leur contrôle lu/non lu.

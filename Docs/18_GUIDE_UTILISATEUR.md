@@ -90,3 +90,11 @@ Si la génération échoue, signaler l'incident et conserver le brouillon ; le s
 Séance de 30–60 minutes ensemble : création d'une fiche test, transfert, demande interne, préparation d'annonce, simulation publication, saisie Teams, simulation session et feedback, ajout replay, clôture. Chacun effectue ses propres étapes sur **son compte**. Après formation, réaliser seul un exercice sans assistance pour tester la compréhension.
 
 Références : [parcours](02_WORKFLOWS_ET_REGLES_METIER.md) · [critères go-live](19_RECETTE_FINALE_ET_GO_LIVE.md).
+
+## 11. Tableau de bord et reprise historique (Lot 6A local)
+
+Le tableau de bord montre les prochains épisodes, demandes et tâches réellement enregistrés. Une ligne ouvre le dossier concerné ; les notifications internes peuvent être marquées comme lues. La Responsable voit les décisions et validations à prendre, Production les dossiers qui lui ont été transmis et leurs préparatifs. Un dossier absent ne doit pas être déduit d'un compteur : ouvrir la liste des épisodes ou vérifier son passage de relais.
+
+La **Reprise historique** est réservée à la Responsable. Elle choisit un CSV autorisé, associe les colonnes, prévisualise les lignes et corrige les erreurs. Elle choisit explicitement si une fiche candidate doit être liée ou si une personne distincte doit être créée. Le statut affiché pour un épisode repris signifie « déclaré dans la source, à vérifier » ; il ne constitue pas une confirmation, une preuve de droits ou une publication. L'import réel reste fermé jusqu'à validation spécifique du propriétaire après examen du rapport.
+
+Pour retrouver une archive ou un épisode historique, utiliser la recherche de la liste **Épisodes** (nom, titre ou numéro) et son filtre de statut. Le vivier propose sa propre recherche et un filtre des fiches archivées. Aucun moteur de recherche transversal supplémentaire n'est nécessaire pour le binôme à ce stade.

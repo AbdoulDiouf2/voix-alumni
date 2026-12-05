@@ -193,3 +193,12 @@ Aucune décision remplacée n'est identifiée dans les preuves disponibles **dep
 - **Conséquences :** les fixtures et le champ initial de l'interface sont alignés sur 180 jours ; aucune notice réelle n'est approuvée. La planification effective, le cycle des sauvegardes et la recette R2 réelle du Lot 5 restent des portes de production. Les réponses importées portent actuellement la date d'import, et cette règle doit être validée avant import réel.
 - **Statut :** choix technique appliqué localement ; durée et notice réelles non définitivement approuvées.
 - **Source :** instruction de revue finale du Lot 5 du 22 octobre 2026.
+
+## DEC-019 — Reprise historique prudente et porte d'import réel du Lot 6A
+
+- **Date :** 2026-10-22 ; mandat explicite du propriétaire pour le Lot 6A.
+- **Contexte :** les anciennes sessions ne disposent pas encore d'un export autorisé et rapproché ; les numéros 1–11 décrivent des intentions historiques à confirmer par les sources.
+- **Décision :** un CSV autorisé passe d'abord par un aperçu sans écriture, un mapping explicite, des erreurs par ligne et un choix de rapprochement pour toute fiche candidate. Le commit est transactionnel et idempotent par empreinte de fichier et nom de source ; l'API le bloque hors environnements isolés tant qu'une autorisation dédiée n'est pas activée **après examen du rapport**. Une session reprise porte `historique_a_verifier` et des champs source séparés : le statut déclaré, la date et l'heure ne prouvent ni accord, ni séance tenue, ni tâche, ni publication, ni droits. Aucune heure UTC n'est inférée d'une heure non zonée.
+- **Conséquences :** seules les fiches et épisodes repris sont créés ; le parcours opérationnel reste fermé sur ces épisodes jusqu'à une future procédure de vérification humaine. Les numéros présents dans le CSV sont conservés s'ils sont libres et uniques. Les numéros 1–11 ne sont pas créés sans source réelle. L'interface de Responsable montre le rapport et la nécessité d'une autorisation ; Production ne peut ni prévisualiser ni importer.
+- **Statut :** implémentée et testée sur fixtures synthétiques locales ; import réel et réconciliation définitive non autorisés. Le présent choix complète les décisions métier Lots 1–5 sans les remplacer.
+- **Source :** instruction de lancement du Lot 6A du 22 octobre 2026.

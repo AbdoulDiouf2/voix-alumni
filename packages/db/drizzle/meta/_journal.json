@@ -120,6 +120,13 @@
       "when": 1792675331296,
       "tag": "0016_guard_closed_media_rights",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1792686746682,
+      "tag": "0017_cooing_jack_flag",
+      "breakpoints": true
     }
   ]
 }
