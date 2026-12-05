@@ -452,3 +452,9 @@ Ce journal est chronologique et **append-only** : ajouter de nouvelles entrées 
 
 - Autorisation explicite du propriétaire. Les 30 captures régénérées des Lots 1–5 ont été restaurées depuis Git (`git checkout` limité à `Docs/recette/lot-1` à `lot-5`) ; seules les six captures nouvelles du Lot 6A restent.
 - Commit local du Lot 6A après contrôle de l'index (aucun `.env`, aucun secret, aucune donnée réelle). SHA définitif : `git rev-parse HEAD`. Aucun push, PR, merge, déploiement, import réel ni Lot 6B.
+
+## 2026-12-05 — Publication du Lot 6A et état de `main`
+
+- Sur autorisation du propriétaire, la branche `feat/lot-6a-history-dashboard` a été poussée (création distante à 13:08 UTC). `gh pr create` a échoué : « No commits between main and feat/lot-6a-history-dashboard », car `origin/main` pointait déjà sur `f4d0e5e`, le commit du Lot 6A.
+- Un push sur `main` est enregistré par GitHub à 13:06:20 UTC, avant ma commande, et le reflog local indique « update by push ». Son origine exacte (autre outil ou terminal partageant ce dépôt) n'a pas été établie ; ma commande ne poussait que la branche. Aucune PR n'a donc été créée pour le Lot 6A.
+- Décision du propriétaire : **on conserve `main` tel quel**, sans force-push. Aucune réécriture de l'historique distant. Aucun déploiement, import réel ni Lot 6B.

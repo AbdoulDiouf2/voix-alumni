@@ -202,3 +202,12 @@ Aucune décision remplacée n'est identifiée dans les preuves disponibles **dep
 - **Conséquences :** seules les fiches et épisodes repris sont créés ; le parcours opérationnel reste fermé sur ces épisodes jusqu'à une future procédure de vérification humaine. Les numéros présents dans le CSV sont conservés s'ils sont libres et uniques. Les numéros 1–11 ne sont pas créés sans source réelle. L'interface de Responsable montre le rapport et la nécessité d'une autorisation ; Production ne peut ni prévisualiser ni importer.
 - **Statut :** implémentée et testée sur fixtures synthétiques locales ; import réel et réconciliation définitive non autorisés. Le présent choix complète les décisions métier Lots 1–5 sans les remplacer.
 - **Source :** instruction de lancement du Lot 6A du 22 octobre 2026.
+
+## DEC-020 — Lot 6A conservé sur `main` sans PR
+
+- **Date :** 2026-12-05 ; décision explicite du propriétaire.
+- **Contexte :** `origin/main` a reçu le commit `f4d0e5e` du Lot 6A par un push direct, hors processus de PR, d'origine non établie.
+- **Décision :** conserver `main` tel quel ; ne pas réécrire l'historique distant. La branche `feat/lot-6a-history-dashboard` devient redondante.
+- **Conséquences :** le Lot 6A n'a pas fait l'objet d'une revue de PR ; sa validation humaine fonctionnelle reste attendue. Les prochains lots passent par PR.
+- **Statut :** approuvée.
+- **Source :** instruction du propriétaire du 2026-12-05.

@@ -4,7 +4,7 @@
 
 ## Git et porte de validation
 
-- Branche : `feat/lot-6a-history-dashboard`, HEAD `c4b4c0c9fdad7c7208b43e27b6ffc3783dc5ba4b` (= `origin/main`, fusion PR #5). Le Lot 6A est **non commité** dans l'arbre de travail : migration additive `0017`, `apps/api/src/history.ts` et `dashboard.ts`, `HistoryImport.tsx`, `OperationalDashboard.tsx`, `e2e/lot6a.spec.ts`, documents et captures. Aucun push, PR, merge, déploiement, import réel ni Lot 6B.
+- Branche : `feat/lot-6a-history-dashboard`, commit Lot 6A `f4d0e5e`, **déjà présent sur `origin/main`** (push direct, sans PR, conservé par décision DEC-020). Aucun déploiement, import réel ni Lot 6B.
 - Migration `0017` appliquée uniquement à `voix_alumni_test`, `voix_alumni_e2e` et `voix_alumni_dev` ; production inchangée.
 - **Lot 6A (vérifié localement le 5 décembre 2026)** : import CSV historique avec aperçu sans écriture, rapprochement explicite et idempotence (DEC-019), porte d'import réel fermée par défaut, épisodes repris en `historique_a_verifier`, tableau de bord filtré par rôle. Fixtures synthétiques uniquement ; aucun fichier historique réel n'a été fourni ni importé.
 - Tests : `format:check`, `lint`, `typecheck` réussis ; API **21/21** ; Playwright complet desktop/mobile **21 réussis, 1 ignoré, 0 échec**. Exécution sous Node 20 de l'hôte (le projet exige Node 24) ; Playwright via image Docker officielle.
